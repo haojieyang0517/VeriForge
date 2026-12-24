@@ -89,6 +89,7 @@ addopts = "-q --strict-markers"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = [
+    "_vericoding_core",
     "domain_backend_fsm/verifiers",
     "domain_dataproc_scicomp/verifiers",
     "domain_algorithms/verifiers",

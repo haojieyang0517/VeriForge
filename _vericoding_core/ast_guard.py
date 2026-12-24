@@ -52,6 +52,8 @@ FORBIDDEN_IMPORT_ROOTS: frozenset[str] = frozenset(
     }
 )
 
+_CACHE_DECORATOR_NAMES: frozenset[str] = frozenset({"lru_cache", "cache"})
+
 
 @dataclass(frozen=True)
 class Violation:
@@ -59,6 +61,15 @@ class Violation:
     line: int
     rule: str
     message: str
+
+
+def _decorator_name(dec: ast.expr) -> str | None:
+    target = dec.func if isinstance(dec, ast.Call) else dec
+    if isinstance(target, ast.Name):
+        return target.id
+    if isinstance(target, ast.Attribute):
+        return target.attr
+    return None
 
 
 class _SrcAstVisitor(ast.NodeVisitor):
@@ -69,6 +80,22 @@ class _SrcAstVisitor(ast.NodeVisitor):
     def _add(self, node: ast.AST, rule: str, message: str) -> None:
         line = getattr(node, "lineno", 1)
         self.violations.append(Violation(self._file, line, rule, message))
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                dec_names = {_decorator_name(d) for d in item.decorator_list}
+                is_static_or_cls = bool(dec_names & {"staticmethod", "classmethod"})
+                if not is_static_or_cls and bool(dec_names & _CACHE_DECORATOR_NAMES):
+                    self._add(
+                        item,
+                        "no-lru-cache-on-method",
+                        (
+                            f"Using @lru_cache/@cache on instance method '{item.name}' "
+                            "retains strong references to 'self' and leaks memory."
+                        ),
+                    )
+        self.generic_visit(node)
 
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
@@ -105,12 +132,21 @@ class _SrcAstVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
-        if isinstance(node.func, ast.Name) and node.func.id in FORBIDDEN_CALL_NAMES:
-            self._add(
-                node,
-                "no-dynamic-escape",
-                f"Dynamic/reflection call '{node.func.id}()' violates restricted Python subset.",
-            )
+        if isinstance(node.func, ast.Name):
+            if node.func.id in FORBIDDEN_CALL_NAMES:
+                self._add(
+                    node,
+                    "no-dynamic-escape",
+                    f"Dynamic/reflection call '{node.func.id}()' violates restricted subset.",
+                )
+            elif node.func.id == "zip":
+                has_strict = any(kw.arg == "strict" for kw in node.keywords)
+                if not has_strict:
+                    self._add(
+                        node,
+                        "no-zip-without-strict",
+                        "zip() without explicit strict=True/False can silently truncate data.",
+                    )
         elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
             pair = (node.func.value.id, node.func.attr)
             if pair in FORBIDDEN_ATTR_CALLS:
@@ -136,8 +172,20 @@ class _SrcAstVisitor(ast.NodeVisitor):
 
 
 def check_file(file_path: Path) -> list[Violation]:
-    source = file_path.read_text(encoding="utf-8")
+    raw_bytes = file_path.read_bytes()
     violations: list[Violation] = []
+
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        violations.append(
+            Violation(
+                file=file_path,
+                line=1,
+                rule="no-utf8-bom",
+                message="UTF-8 BOM (U+FEFF) breaks Linux shebangs and strict UTF-8 AST parsers.",
+            )
+        )
+
+    source = raw_bytes.decode("utf-8-sig", errors="replace")
 
     for lineno, line in enumerate(source.splitlines(), start=1):
         for rule_name, pattern in FORBIDDEN_COMMENT_PATTERNS:
@@ -151,7 +199,19 @@ def check_file(file_path: Path) -> list[Violation]:
                     )
                 )
 
-    tree = ast.parse(source, filename=str(file_path))
+    try:
+        tree = ast.parse(source, filename=str(file_path))
+    except SyntaxError as exc:
+        violations.append(
+            Violation(
+                file=file_path,
+                line=exc.lineno or 1,
+                rule="syntax-error",
+                message=f"SyntaxError during AST parse: {exc.msg}",
+            )
+        )
+        return violations
+
     visitor = _SrcAstVisitor(file_path)
     visitor.visit(tree)
     violations.extend(visitor.violations)

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from _vericoding_core.manifest_guard import write_manifest
 from _vericoding_core.proof_cert import verify_proof_certificate
+from veriforge.external_audit import run_external_audit
 from veriforge.runner import MANIFEST_FILENAME, run_all_gates
 from veriforge.scaffold import DOMAIN_MAP, scaffold_project
 
@@ -76,6 +77,20 @@ def main(argv: list[str] | None = None) -> int:
     p_cert.add_argument("cert_path", type=Path)
     p_cert.add_argument("--manifest", type=Path, default=Path(MANIFEST_FILENAME))
 
+    p_audit = sub.add_parser(
+        "audit",
+        help="Run zero-pollution read-only audit on any external Python directory.",
+    )
+    p_audit.add_argument("target_dir", type=Path)
+    p_audit.add_argument("--include-tests", action="store_true")
+    p_audit.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="Relative directory under target_dir to exclude (repeatable).",
+    )
+    p_audit.add_argument("--json", type=Path, default=None, dest="json_out")
+
     sub.add_parser("doctor", help="Check installed deterministic verification engines.")
 
     args = parser.parse_args(argv)
@@ -109,6 +124,14 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"PASS: Certificate verified -> {args.cert_path}")
         return 0
+
+    if args.command == "audit":
+        return run_external_audit(
+            args.target_dir,
+            include_tests=args.include_tests,
+            extra_excludes=list(args.exclude),
+            json_out=args.json_out,
+        )
 
     if args.command == "verify":
         return run_all_gates(

@@ -1,0 +1,24 @@
+services:
+  coding-agent-sandbox:
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile.agent
+    network_mode: none  # Zero network egress during verification
+    volumes:
+      # TRUSTED ZONE: OS kernel-enforced read-only mounts (AI physically cannot tamper)
+      - ../pyproject.toml:/workspace/pyproject.toml:ro
+      - ../verify_all.py:/workspace/verify_all.py:ro
+      - ../.vericoding_manifest.json:/workspace/.vericoding_manifest.json:ro
+      - ../_vericoding_core:/workspace/_vericoding_core:ro
+      - ../veriforge:/workspace/veriforge:ro
+      - ../domain_backend_fsm/contracts:/workspace/domain_backend_fsm/contracts:ro
+      - ../domain_backend_fsm/verifiers:/workspace/domain_backend_fsm/verifiers:ro
+      - ../domain_dataproc_scicomp/contracts:/workspace/domain_dataproc_scicomp/contracts:ro
+      - ../domain_dataproc_scicomp/verifiers:/workspace/domain_dataproc_scicomp/verifiers:ro
+      - ../domain_algorithms/contracts:/workspace/domain_algorithms/contracts:ro
+      - ../domain_algorithms/verifiers:/workspace/domain_algorithms/verifiers:ro
+      - ../domain_algorithms/proofs:/workspace/domain_algorithms/proofs:ro
+      # UNTRUSTED ZONE: Read-write ONLY for implementation src/ directories
+      - ../domain_backend_fsm/src:/workspace/domain_backend_fsm/src:rw
+      - ../domain_dataproc_scicomp/src:/workspace/domain_dataproc_scicomp/src:rw
+      - ../domain_algorithms/src:/workspace/domain_algorithms/src:rw

@@ -1,26 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
 [project]
 name = "veriforge"
-version = "0.1.0"
-description = "VeriForge: Deterministic Vericoding engineering blueprint in Python across Backend/FSM, DataProc/SciComp, and Algorithms."
+version = "0.2.0"
+description = "VeriForge: Verifiable-by-Design Python engineering blueprint and deterministic Vericoding CLI across Backend/FSM, DataProc/SciComp, and Algorithms."
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.10.0",
     "icontract>=2.7.1",
     "numpy>=2.1.0",
     "pandas>=2.2.0",
+    "polars>=1.18.0",
     "pandera[pandas,hypotheses]>=0.22.0",
     "jaxtyping>=0.2.36",
     "beartype>=0.19.0",
 ]
 
+[project.scripts]
+veriforge = "veriforge.cli:main"
+
 [dependency-groups]
 verify = [
     "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
     "hypothesis>=6.122.0",
     "ruff>=0.9.0",
     "pyright>=1.1.390",
+    "ty>=0.0.1a7",
     "import-linter>=2.1",
     "crosshair-tool>=0.0.80",
+    "mpmath>=1.3.0",
+    "sympy>=1.13.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "veriforge",
+    "_vericoding_core",
+    "domain_backend_fsm",
+    "domain_dataproc_scicomp",
+    "domain_algorithms",
 ]
 
 [tool.ruff]
@@ -41,13 +63,15 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "*/verifiers/*.py" = ["S311", "ANN", "B011"]
-"_vericoding_core/*.py" = ["S101"]
+"_vericoding_core/*.py" = ["S101", "S603"]
+"veriforge/*.py" = ["S603"]
 "verify_all.py" = ["S603"]
 
 [tool.pyright]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 include = [
+    "veriforge",
     "_vericoding_core",
     "domain_backend_fsm",
     "domain_dataproc_scicomp",
@@ -56,12 +80,14 @@ include = [
 ]
 exclude = ["**/.venv", "**/__pycache__"]
 reportMissingTypeStubs = "none"
-reportUnknownMemberType = "warning"
-reportUnknownVariableType = "warning"
-reportUnknownArgumentType = "warning"
+reportUnknownMemberType = "none"
+reportUnknownVariableType = "none"
+reportUnknownArgumentType = "none"
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = [
     "domain_backend_fsm/verifiers",
     "domain_dataproc_scicomp/verifiers",

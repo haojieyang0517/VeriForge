@@ -12,6 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pandera.pandas as pa
 from jaxtyping import Float
+from pandera.api.pandas.model_config import BaseConfig
 
 FeatureMatrix = Float[np.ndarray, "rows 3"]
 
@@ -34,6 +35,32 @@ def _strictly_increasing(series: pa.typing.Series[int]) -> bool:
     if arr.size <= 1:
         return True
     return bool(np.all(arr[1:] > arr[:-1]))
+
+
+class _StrictTabularConfig(BaseConfig):
+    strict = True
+    coerce = False
+
+
+class RawTimeseriesModel(pa.DataFrameModel):
+    """Typed Pandera DataFrameModel for static & runtime tabular contract anchoring."""
+
+    timestamp: pa.typing.Series[np.int64] = pa.Field(nullable=False, unique=True)
+    value: pa.typing.Series[np.float64] = pa.Field(nullable=False)
+
+    Config = _StrictTabularConfig
+
+
+class FeatureTimeseriesModel(pa.DataFrameModel):
+    """Typed Pandera DataFrameModel for validated causal feature outputs."""
+
+    timestamp: pa.typing.Series[np.int64] = pa.Field(nullable=False, unique=True)
+    value: pa.typing.Series[np.float64] = pa.Field(nullable=False)
+    rolling_mean: pa.typing.Series[np.float64] = pa.Field(nullable=False)
+    rolling_std: pa.typing.Series[np.float64] = pa.Field(nullable=False, ge=0.0)
+    zscore: pa.typing.Series[np.float64] = pa.Field(nullable=False)
+
+    Config = _StrictTabularConfig
 
 
 RAW_TIMESERIES_SCHEMA = pa.DataFrameSchema(

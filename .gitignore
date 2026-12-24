@@ -25,6 +25,10 @@ htmlcov/
 # Local reference PDFs / large copyrighted binaries (do not publish)
 *.pdf
 
+# Runtime verification artifacts
+proof_certificate.json
+cegis_report.json
+
 # OS & IDE files
 .DS_Store
 Thumbs.db

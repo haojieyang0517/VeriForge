@@ -1,0 +1,12 @@
+# OS-Level Read-Only Sandbox for AI Coding Agents
+# Mounts contracts/, verifiers/, and _vericoding_core/ as :ro via docker-compose.agent.yml
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir uv
+
+WORKDIR /workspace
+COPY pyproject.toml uv.lock ./
+RUN uv sync --group verify --no-install-project
+
+# Default command runs deterministic fast gates without network access
+CMD ["uv", "run", "veriforge", "verify", "--mode", "fast", "--cegis-json", "/tmp/cegis_report.json"]

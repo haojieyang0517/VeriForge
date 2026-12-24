@@ -1,0 +1,57 @@
+name: VeriForge Deterministic Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  veriforge-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies (verify group)
+        run: uv sync --group verify
+
+      - name: Enforce PR Scope Notice (Trusted Zone protection)
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "Changed files:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -E '^(pyproject\.toml|verify_all\.py|_vericoding_core/|veriforge/|domain_.*/(contracts|verifiers|proofs)/)'; then
+            echo "::warning::This PR modifies the Trusted Zone. Human CODEOWNER review & re-anchoring required."
+          fi
+
+      - name: Run full VeriForge gates (Gate 0 -> Gate 7 + Proof Certificate)
+        run: |
+          uv run veriforge verify \
+            --mode deep \
+            --type-checker both \
+            --cegis-json cegis_report.json \
+            --cert proof_certificate.json
+
+      - name: Verify generated Proof-Carrying Certificate
+        run: uv run veriforge verify-cert proof_certificate.json
+
+      - name: Upload Proof-Carrying Certificate & CEGIS Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veriforge-attestation
+          path: |
+            proof_certificate.json
+            cegis_report.json

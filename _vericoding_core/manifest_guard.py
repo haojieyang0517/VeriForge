@@ -16,9 +16,11 @@ TRUSTED_GLOBS: tuple[str, ...] = (
     "pyproject.toml",
     "verify_all.py",
     "_vericoding_core/**/*.py",
+    "veriforge/**/*.py",
     "domain_*/contracts/**/*.py",
     "domain_*/verifiers/**/*.py",
     "domain_*/verifiers/**/*.ini",
+    "domain_*/proofs/**/*.*",
 )
 
 

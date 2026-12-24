@@ -48,6 +48,12 @@ def compute_causal_rolling_features(df: pd.DataFrame, window: int) -> pd.DataFra
         start = 0 if idx + 1 < window else idx + 1 - window
         slice_vals = values[start : idx + 1]
         mean_val = float(np.mean(slice_vals))
+        # Exact constant-window guard prevents 1-ULP mean rounding from creating fake z-scores
+        if float(np.min(slice_vals)) == float(np.max(slice_vals)):
+            means[idx] = float(slice_vals[0])
+            stds[idx] = 0.0
+            zscores[idx] = 0.0
+            continue
         diffs = slice_vals - mean_val
         abs_diffs = np.abs(diffs)
         max_abs = float(np.max(abs_diffs))
@@ -61,7 +67,8 @@ def compute_causal_rolling_features(df: pd.DataFrame, window: int) -> pd.DataFra
 
         means[idx] = mean_val
         stds[idx] = std_val
-        if std_val <= STD_EPSILON:
+        effective_eps = max(STD_EPSILON, abs(mean_val) * 1e-12)
+        if std_val <= effective_eps:
             zscores[idx] = 0.0
         else:
             zscores[idx] = (float(values[idx]) - mean_val) / std_val

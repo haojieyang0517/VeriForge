@@ -32,6 +32,11 @@ def compute_causal_rolling_features_polars(df: pl.DataFrame, window: int) -> pl.
     for idx in range(n):
         start = 0 if idx + 1 < window else idx + 1 - window
         slice_vals = values[start : idx + 1]
+        if min(slice_vals) == max(slice_vals):
+            means.append(slice_vals[0])
+            stds.append(0.0)
+            zscores.append(0.0)
+            continue
         k = len(slice_vals)
         mean_val = math.fsum(slice_vals) / k
         diffs = [v - mean_val for v in slice_vals]
@@ -49,7 +54,8 @@ def compute_causal_rolling_features_polars(df: pl.DataFrame, window: int) -> pl.
 
         means.append(mean_val)
         stds.append(std_val)
-        zscores.append(0.0 if std_val <= STD_EPSILON else (values[idx] - mean_val) / std_val)
+        effective_eps = max(STD_EPSILON, abs(mean_val) * 1e-12)
+        zscores.append(0.0 if std_val <= effective_eps else (values[idx] - mean_val) / std_val)
 
     return pl.DataFrame(
         {

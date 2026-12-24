@@ -45,16 +45,8 @@ def _schedule_non_overlapping(result: ScheduleResult) -> bool:
     return is_valid_non_overlapping_schedule(result.selected)
 
 
-@icontract.require(_is_non_decreasing, "ends must be sorted in non-decreasing order.")
-@icontract.require(_hi_in_bounds, "hi must be within [0, len(ends)].")
-@icontract.ensure(_result_in_bounds, "result index must lie in [-1, hi).")
-@icontract.ensure(_result_valid_end, "if found, ends[result] must be <= target_start.")
-@icontract.ensure(
-    _result_is_rightmost,
-    "result must be the rightmost index satisfying ends[idx] <= target_start.",
-)
-def find_latest_non_overlapping(ends: list[int], target_start: int, hi: int) -> int:
-    """Binary search for rightmost index in [0, hi) with ends[idx] <= target_start."""
+def _binary_search_latest(ends: list[int], target_start: int, hi: int) -> int:
+    """Internal O(log N) binary search assuming caller already sorted `ends`."""
     lo = 0
     right = hi - 1
     ans = -1
@@ -66,6 +58,19 @@ def find_latest_non_overlapping(ends: list[int], target_start: int, hi: int) -> 
         else:
             right = mid - 1
     return ans
+
+
+@icontract.require(_is_non_decreasing, "ends must be sorted in non-decreasing order.")
+@icontract.require(_hi_in_bounds, "hi must be within [0, len(ends)].")
+@icontract.ensure(_result_in_bounds, "result index must lie in [-1, hi).")
+@icontract.ensure(_result_valid_end, "if found, ends[result] must be <= target_start.")
+@icontract.ensure(
+    _result_is_rightmost,
+    "result must be the rightmost index satisfying ends[idx] <= target_start.",
+)
+def find_latest_non_overlapping(ends: list[int], target_start: int, hi: int) -> int:
+    """Binary search for rightmost index in [0, hi) with ends[idx] <= target_start."""
+    return _binary_search_latest(ends, target_start, hi)
 
 
 @icontract.ensure(_weight_sum_matches, "total_weight must equal sum of selected job weights.")
@@ -83,7 +88,7 @@ def solve_weighted_interval_scheduling(jobs: Sequence[IntervalJob]) -> ScheduleR
     ordered = sorted(jobs, key=lambda j: (j.end, j.start, j.job_id))
     ends = [job.end for job in ordered]
 
-    prev_idx = [find_latest_non_overlapping(ends, ordered[i].start, i) for i in range(n)]
+    prev_idx = [_binary_search_latest(ends, ordered[i].start, i) for i in range(n)]
 
     # dp[i + 1] = max total weight using subset of ordered[0..i]
     dp = [0] * (n + 1)

@@ -1,0 +1,34 @@
+# Python virtual environments & package caches
+.venv/
+venv/
+env/
+.uv/
+
+# Python bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Test, Hypothesis, Coverage & Linter caches
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+.crosshair/
+.coverage
+htmlcov/
+
+# Local reference PDFs / large copyrighted binaries (do not publish)
+*.pdf
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

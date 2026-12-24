@@ -1,0 +1,69 @@
+[project]
+name = "veriforge"
+version = "0.1.0"
+description = "VeriForge: Deterministic Vericoding engineering blueprint in Python across Backend/FSM, DataProc/SciComp, and Algorithms."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10.0",
+    "icontract>=2.7.1",
+    "numpy>=2.1.0",
+    "pandas>=2.2.0",
+    "pandera[pandas,hypotheses]>=0.22.0",
+    "jaxtyping>=0.2.36",
+    "beartype>=0.19.0",
+]
+
+[dependency-groups]
+verify = [
+    "pytest>=8.3.0",
+    "hypothesis>=6.122.0",
+    "ruff>=0.9.0",
+    "pyright>=1.1.390",
+    "import-linter>=2.1",
+    "crosshair-tool>=0.0.80",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W", "I", "UP", "B", "SIM", "C4",
+    "ANN",  # 强制函数签名类型注解
+    "PGH",  # 禁止裸 type: ignore / noqa
+    "S",    # 安全静态检查 (bandit 规则集)
+    "BLE",  # 禁止盲目捕获 Exception
+]
+ignore = [
+    "S101",  # 允许在契约和验证器中使用 assert
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/verifiers/*.py" = ["S311", "ANN", "B011"]
+"_vericoding_core/*.py" = ["S101"]
+"verify_all.py" = ["S603"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+include = [
+    "_vericoding_core",
+    "domain_backend_fsm",
+    "domain_dataproc_scicomp",
+    "domain_algorithms",
+    "verify_all.py",
+]
+exclude = ["**/.venv", "**/__pycache__"]
+reportMissingTypeStubs = "none"
+reportUnknownMemberType = "warning"
+reportUnknownVariableType = "warning"
+reportUnknownArgumentType = "warning"
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = [
+    "domain_backend_fsm/verifiers",
+    "domain_dataproc_scicomp/verifiers",
+    "domain_algorithms/verifiers",
+]

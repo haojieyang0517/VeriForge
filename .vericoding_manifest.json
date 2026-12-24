@@ -1,0 +1,23 @@
+{
+  "_vericoding_core/__init__.py": "342146a166050da24c797de4ff915cddedd45b2037a0b7d37edb2d211fa232e8",
+  "_vericoding_core/ast_guard.py": "d0a4925abaeba5af43b70cf172f6df35ba251bd8b5bd5c63a60066c5a9cd4471",
+  "_vericoding_core/manifest_guard.py": "5fd48b2151f1885921d35e9a0094315a4bf16ded9d904d84c0f9a6d9ae646c70",
+  "domain_algorithms/contracts/__init__.py": "df5f2eee993272760f8d9fb3fbcb0ed454c55681ae443ab72843884f462ace37",
+  "domain_algorithms/contracts/interval_contract.py": "b55e9c132c8d401158150267bef9b5ec76020cb8b1ffc9374fab8a3e1cfabbf8",
+  "domain_algorithms/verifiers/__init__.py": "7524b468173c723d3038a1c5e6ee045405cc3f500fa1153cf06bf74634b2a2e1",
+  "domain_algorithms/verifiers/arch_rules.ini": "74c6d2fb7ed0b0b6c3ec985261540035fa2eb1d745264ed4847183db238b9c26",
+  "domain_algorithms/verifiers/crosshair_targets.py": "56470adeeba46feba95ccebb1d272743eea0963efad3f8d84fa9b89da6b838cf",
+  "domain_algorithms/verifiers/test_interval_oracle.py": "6191073cccc58ffc2f6fe1c5ce58deacd46b16ca6d22615b054fd505b4878d5e",
+  "domain_backend_fsm/contracts/__init__.py": "6bbbd780f53e4cc013d6fd7e89c55b11b6b6205e86cdaf2c9644b25dc71b551c",
+  "domain_backend_fsm/contracts/order_contract.py": "7ce5ca0e5265fea3863dd0115f660993b21195962c2a5851a629c6fda0f77962",
+  "domain_backend_fsm/verifiers/__init__.py": "b4dbfdfd8d9944c6504c6e6c0136ff31f97d293525277147408c933e14023ed1",
+  "domain_backend_fsm/verifiers/arch_rules.ini": "60f78370fa1d2876cf17fd66df4db2b9ece5bd53d6670d4fb323bff1a241f497",
+  "domain_backend_fsm/verifiers/test_order_fsm_pbt.py": "c26cc7949984bc09db4c07f308dd81a2c35081586f593dc1af79025c9cd4a4fc",
+  "domain_dataproc_scicomp/contracts/__init__.py": "f470d8c621f7c64e18037579834034065a805c6f583e0b3f93a0b87175d75972",
+  "domain_dataproc_scicomp/contracts/timeseries_contract.py": "c16c32de9f10ed2d71dad6bb44152859d17d38e95d331f9d01a94ee586630439",
+  "domain_dataproc_scicomp/verifiers/__init__.py": "ce9e10cd309954bc56d757ca018d241a8abacfa0ad63dd0384050a9aba8d623f",
+  "domain_dataproc_scicomp/verifiers/arch_rules.ini": "9f593dcc428120f74d10ba61d459041dbee4acee93f0d9e20bb3a10db7e4bb6f",
+  "domain_dataproc_scicomp/verifiers/test_timeseries_pbt.py": "2b0cdb25df702f71084f040c7f3e8c0663d5ae8a05f89b49e97cb3804b317276",
+  "pyproject.toml": "27c1c2b60da2a0b6e4b12466d26f8e1f8157932a1ed1d1da50d3c3b67af417ea",
+  "verify_all.py": "d2f5acda066339dbc4900966dda37b7ebfbbde3d79cbd9a438fdb0c88e6b03a2"
+}
